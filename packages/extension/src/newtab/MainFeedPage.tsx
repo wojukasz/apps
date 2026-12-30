@@ -24,6 +24,7 @@ import { useShortcutLinks } from '@dailydotdev/shared/src/features/shortcuts/hoo
 import { useDndContext } from '@dailydotdev/shared/src/contexts/DndContext';
 import { FeedLayoutProvider } from '@dailydotdev/shared/src/contexts/FeedContext';
 import useCustomDefaultFeed from '@dailydotdev/shared/src/hooks/feed/useCustomDefaultFeed';
+import { useFeedView } from '@dailydotdev/shared/src/features/feedView/feedViewStore';
 import { DndBanner } from '@dailydotdev/shared/src/components/DndBanner';
 import ShortcutLinks from './ShortcutLinks/ShortcutLinks';
 import { ExtensionTopBanners } from './ExtensionTopBanners';
@@ -36,6 +37,12 @@ const PostsSearch = dynamic(
     import(
       /* webpackChunkName: "postsSearch" */ '@dailydotdev/shared/src/components/PostsSearch'
     ),
+);
+
+const FeedBoard = dynamic(() =>
+  import(
+    /* webpackChunkName: "feedBoard" */ '@dailydotdev/shared/src/features/feedView/components/FeedBoard'
+  ).then((mod) => mod.FeedBoard),
 );
 
 const DndModal = dynamic(
@@ -86,6 +93,10 @@ const MainFeedPageInner = ({
   const [searchQuery, setSearchQuery] = useState<string>();
   const { shouldUseListFeedLayout } = useFeedLayout({ feedRelated: false });
   const isLaptopLayout = useLaptopLayout();
+  const { isBoard } = useFeedView();
+  const isHomeFeed = ['default', 'my-feed', '/my-feed'].includes(feedName);
+  const showsBoard =
+    isBoard && isLaptopLayout && !!user && isHomeFeed && !isSearchOn;
   useCompanionSettings();
   const { isActive: isDndActive, showDnd, setShowDnd } = useDndContext();
   const { isCustomDefaultFeed } = useCustomDefaultFeed();
@@ -162,6 +173,7 @@ const MainFeedPageInner = ({
           mainPage
           isNavItemsButton
           activePage={activePage}
+          className={showsBoard ? 'min-h-screen' : undefined}
           onLogoClick={onLogoClick}
           onNavTabClick={onNavTabClick}
           customBanner={isDndActive && <DndBanner />}
@@ -182,46 +194,52 @@ const MainFeedPageInner = ({
             </>
           }
         >
-          <FeedLayoutProvider>
-            <MainFeedLayout
-              feedName={feedName}
-              isSearchOn={isSearchOn}
-              searchQuery={searchQuery}
-              onNavTabClick={onNavTabClick}
-              pageHeaderContent={
-                !!loginStrip && !user && <ExtensionSignInContent />
-              }
-              searchChildren={
-                <PostsSearch
-                  onSubmitQuery={async (query, extraFlags) => {
-                    logEvent({
-                      event_name: LogEvent.SubmitSearch,
-                      extra: JSON.stringify({
-                        query,
-                        provider: SearchProviderEnum.Posts,
-                        search_version: getFeatureValue(feature.searchVersion),
-                        ...extraFlags,
-                      }),
-                    });
+          {showsBoard ? (
+            <FeedBoard />
+          ) : (
+            <FeedLayoutProvider>
+              <MainFeedLayout
+                feedName={feedName}
+                isSearchOn={isSearchOn}
+                searchQuery={searchQuery}
+                onNavTabClick={onNavTabClick}
+                pageHeaderContent={
+                  !!loginStrip && !user && <ExtensionSignInContent />
+                }
+                searchChildren={
+                  <PostsSearch
+                    onSubmitQuery={async (query, extraFlags) => {
+                      logEvent({
+                        event_name: LogEvent.SubmitSearch,
+                        extra: JSON.stringify({
+                          query,
+                          provider: SearchProviderEnum.Posts,
+                          search_version: getFeatureValue(
+                            feature.searchVersion,
+                          ),
+                          ...extraFlags,
+                        }),
+                      });
 
-                    setSearchQuery(query);
-                  }}
-                  onFocus={() => {
-                    logEvent({ event_name: LogEvent.FocusSearch });
-                  }}
-                />
-              }
-              shortcuts={
-                isLaptopLayout
-                  ? undefined
-                  : (loginStrip ?? (
-                      <ShortcutLinks
-                        shouldUseListFeedLayout={shouldUseListFeedLayout}
-                      />
-                    ))
-              }
-            />
-          </FeedLayoutProvider>
+                      setSearchQuery(query);
+                    }}
+                    onFocus={() => {
+                      logEvent({ event_name: LogEvent.FocusSearch });
+                    }}
+                  />
+                }
+                shortcuts={
+                  isLaptopLayout
+                    ? undefined
+                    : (loginStrip ?? (
+                        <ShortcutLinks
+                          shouldUseListFeedLayout={shouldUseListFeedLayout}
+                        />
+                      ))
+                }
+              />
+            </FeedLayoutProvider>
+          )}
           <DndModal isOpen={showDnd} onRequestClose={() => setShowDnd(false)} />
         </MainLayout>
       </div>

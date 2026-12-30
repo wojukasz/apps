@@ -1,10 +1,11 @@
 import React from 'react';
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import type { AuthContextData } from '@dailydotdev/shared/src/contexts/AuthContext';
 import AuthContext from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useLaptopLayout } from '@dailydotdev/shared/src/hooks/layout/useLaptopLayout';
 import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
+import { setFeedView } from '@dailydotdev/shared/src/features/feedView/feedViewStore';
 import MainFeedPage from './MainFeedPage';
 import { loginHref, onboardingHref } from './onboardingHref';
 
@@ -195,5 +196,26 @@ describe('MainFeedPage login strip', () => {
     expect(
       screen.queryByText('Sign in to personalize your feed'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('MainFeedPage board', () => {
+  beforeEach(() => act(() => setFeedView({ isBoard: true })));
+  afterEach(() => act(() => setFeedView({ isBoard: false })));
+
+  it('replaces the feed for a logged-in user on laptop', () => {
+    renderPage({ auth: loggedIn, isLaptop: true });
+
+    expect(screen.getByTestId('top-banner')).toBeInTheDocument();
+    expect(screen.queryByTestId('shortcuts')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['logged out', { auth: loggedOut, isLaptop: true }],
+    ['below laptop', { auth: loggedIn, isLaptop: false }],
+  ])('keeps the feed %s', (_, props) => {
+    renderPage(props);
+
+    expect(screen.getByTestId('shortcuts')).toBeInTheDocument();
   });
 });

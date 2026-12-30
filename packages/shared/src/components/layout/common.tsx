@@ -30,6 +30,8 @@ import { IntroQuestButton } from '../filters/IntroQuestButton';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { DEFAULT_ALGORITHM_INDEX } from '../../hooks/feed/useFeedAlgorithm';
 import { FeedExplainSwitch } from '../../features/feedExplain/components/FeedExplainSwitch';
+import { FeedViewMenu } from '../../features/feedView/components/FeedViewMenu';
+import { isExtension } from '../../lib/func';
 
 type State<T> = [T, Dispatch<SetStateAction<T>>];
 
@@ -201,6 +203,9 @@ export const SearchControlHeader = ({
   // Laptop: the intro quests CTA is right-aligned so it stays balanced
   // against the primary controls. Tablet keeps it inline above.
   const rightActions = [
+    hasFeedActions && isLaptopLayout && isExtension && (
+      <FeedViewMenu key="view" />
+    ),
     hasFeedActions && isLaptopLayout && <IntroQuestButton key="intro-quests" />,
   ];
   const actions = primaryActions.filter(Boolean);

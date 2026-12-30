@@ -108,6 +108,7 @@ export const generateStorageKey = (
 
 export enum RequestKey {
   DevCard = 'devcard',
+  FeedBoard = 'feed_board',
   Providers = 'providers',
   Bookmarks = 'bookmarks',
   PostComments = 'post_comments',
