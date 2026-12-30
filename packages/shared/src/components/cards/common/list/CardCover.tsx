@@ -5,6 +5,8 @@ import ConditionalWrapper from '../../../ConditionalWrapper';
 import type { ReusedCardCoverProps } from '../SharedCardCover';
 import { SharedCardCover } from '../SharedCardCover';
 import { CardImage } from './ListCard';
+import { PicturelessCover } from '../PicturelessCover';
+import { useFeedView } from '../../../../features/feedView/feedViewStore';
 import { useViewSize, ViewSize } from '../../../../hooks';
 import { isPlaceholderImage, listCoverImageSizes } from '../../../../lib/image';
 
@@ -18,7 +20,14 @@ export function CardCoverList({
   ...props
 }: CardCoverProps): ReactElement | null {
   const isLaptop = useViewSize(ViewSize.Laptop);
+  const { hidesPictures } = useFeedView();
   const shouldHidePlaceholder = !isLaptop && isPlaceholderImage(imageProps.src);
+
+  if (hidesPictures && props.post) {
+    return (
+      <PicturelessCover isList post={props.post} onShare={props.onShare} />
+    );
+  }
 
   if (shouldHidePlaceholder) {
     return null;

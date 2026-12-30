@@ -67,6 +67,7 @@ import type { HeroCardsConfig } from '../types';
 import { useIsPhone, useViewSize, ViewSize } from './useViewSize';
 import { useFeedLayout } from './useFeedLayout';
 import { useSettingsBooleanFlag } from './useSettingsBooleanFlag';
+import { useFeedView } from '../features/feedView/feedViewStore';
 import { cloudinaryPostImageCoverPlaceholder } from '../lib/image';
 import { AD_PLACEHOLDER_SOURCE_ID } from '../lib/constants';
 import { AdPlacement } from '../lib/ads';
@@ -349,6 +350,7 @@ export default function useFeed<T>(
   const { value: isHighlightCardsOptedOut } = useSettingsBooleanFlag(
     'highlightCardsOptOut',
   );
+  const { hidesPictures } = useFeedView();
   const { fetchTranslations } = useTranslation({
     queryKey: feedQueryKey,
     queryType: 'feed',
@@ -487,7 +489,8 @@ export default function useFeed<T>(
   );
 
   const shouldEvaluateHighlightCards = useMemo(() => {
-    if (!canRenderHighlightCards || isHighlightCardsOptedOut) {
+    // The wide half of a hero card is its picture.
+    if (!canRenderHighlightCards || isHighlightCardsOptedOut || hidesPictures) {
       return false;
     }
 
@@ -502,6 +505,7 @@ export default function useFeed<T>(
   }, [
     canRenderHighlightCards,
     isHighlightCardsOptedOut,
+    hidesPictures,
     feedQuery.data?.pages,
   ]);
   const { value: heroCardsConfig } = useConditionalFeature({

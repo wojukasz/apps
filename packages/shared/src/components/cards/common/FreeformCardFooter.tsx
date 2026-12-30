@@ -6,6 +6,7 @@ import type { Post } from '../../../graphql/posts';
 import { CardCover } from './CardCover';
 import { useCardCover } from '../../../hooks/feed/useCardCover';
 import { sanitizeMessage } from '../../../features/onboarding/shared';
+import { useFeedView } from '../../../features/feedView/feedViewStore';
 
 interface FreeformCardFooterProps {
   post: Post;
@@ -17,11 +18,13 @@ interface FreeformCardFooterProps {
 
 export const FreeformCardFooter = ({
   post,
-  image,
+  image: postImage,
   onShare,
   contentHtml,
   contentClassName,
 }: FreeformCardFooterProps): ReactElement | null => {
+  const { hidesPictures } = useFeedView();
+  const image = hidesPictures ? undefined : postImage;
   const { overlay } = useCardCover({
     post,
     hasImage: !!image,

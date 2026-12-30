@@ -10,6 +10,8 @@ export const BOARD_POST_LIMITS = [3, 5, 10, 20, 30];
 export interface FeedView {
   /** Every category side by side on one page, instead of one feed. */
   isBoard: boolean;
+  /** Feed cards show the summary where the cover picture would be. */
+  hidesPictures: boolean;
   columns: number;
   rows: number;
   /** How many posts each category lists. */
@@ -22,6 +24,7 @@ export interface FeedView {
 
 export const defaultFeedView: FeedView = {
   isBoard: isExtension,
+  hidesPictures: isExtension,
   columns: 4,
   rows: 2,
   postLimit: 10,
@@ -40,6 +43,7 @@ export const parseFeedView = (stored: string | null): FeedView => {
 
     return {
       isBoard: !!value.isBoard,
+      hidesPictures: !!value.hidesPictures,
       columns: clampCount(
         value.columns,
         MAX_BOARD_COLUMNS,

@@ -68,9 +68,9 @@ const BoardCategoryPicker = (): ReactElement => {
   );
 };
 
-/** How the new tab shows posts: board or single feed, its size and categories. */
+/** How the new tab shows posts: board or single feed, its size and pictures. */
 export const FeedViewMenu = (): ReactElement => {
-  const { isBoard, postLimit, showsThumbnails } = useFeedView();
+  const { isBoard, hidesPictures, postLimit, showsThumbnails } = useFeedView();
 
   return (
     <Popover>
@@ -101,7 +101,7 @@ export const FeedViewMenu = (): ReactElement => {
         >
           All categories on one page
         </Switch>
-        {isBoard && (
+        {isBoard ? (
           <>
             <Section title="Size">
               <BoardSizePicker />
@@ -133,6 +133,15 @@ export const FeedViewMenu = (): ReactElement => {
               <BoardCategoryPicker />
             </Section>
           </>
+        ) : (
+          <Switch
+            inputId="feed-view-pictures-switch"
+            name="feed-view-pictures"
+            checked={!hidesPictures}
+            onToggle={() => setFeedView({ hidesPictures: !hidesPictures })}
+          >
+            Show pictures
+          </Switch>
         )}
       </PopoverContent>
     </Popover>
